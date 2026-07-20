@@ -1,31 +1,49 @@
 # Dempsay felix parent
 
-Maven parent POM that supplies **bundle-side plumbing** for OSGi projects intended to run in a local Apache Felix runtime (assembled separately with [`builder-maven-plugin`](https://gitlab.com/ — sibling `maven-felix-builder`)).
+Maven parent POM for **OSGi bundle** projects that target a local Apache Felix runtime (assembled separately with [`builder-maven-plugin`](../maven-felix-builder)).
 
-**Coordinates (planned):** `org.dempsay.maven:dempsay-felix-parent:1.1.0-SNAPSHOT`  
-**Parent:** `org.dempsay.maven:dempsay-parent:1.0.4`
+| | |
+|---|---|
+| **Coordinates** | `org.dempsay.maven:dempsay-felix-parent:1.1.0-SNAPSHOT` |
+| **Parent** | `org.dempsay.maven:dempsay-parent:1.0.4` |
+| **Packaging** | `pom` |
 
-## Goals
+## What you get
 
-- Automatic **provided** dependencies for a modern minimal OSGi compile surface:
-  - `org.osgi:osgi.core`
-  - `org.osgi:org.osgi.service.component.annotations`
-  - `org.osgi:org.osgi.service.metatype.annotations`
-- Lifecycle-bound `biz.aQute.bnd:bnd-maven-plugin` for `jar` packaging:
-  - `-exportcontents` from property `felix.bundle.exportcontents` (**default: none**)
-  - Import-Package via **bnd defaults** (analyze what the code needs)
-  - Baseline Bundle-SymbolicName / Bundle-Version / `-noimportjava`
-  - Optional project-level `bnd.bnd` for overrides
-- `pluginManagement` for `org.dempsay.maven.plugin.felix:builder-maven-plugin` (version property, default `1.1.0-SNAPSHOT`) so runtime projects can opt in cleanly
-- Together with the builder plugin: build bundles and execute them inside a generated local Felix runtime
+### Automatic provided dependencies
 
-## Non-goals (v1)
+Children inherit (scope `provided`):
 
-- Assembling the Felix runtime inside this parent (use builder-plugin)
-- Monolithic `osgi.cmpn` (modern minimal surface only)
-- CI pipeline (deferred)
+- `org.osgi:osgi.core` **8.0.0**
+- `org.osgi:org.osgi.service.component.annotations` **1.5.1**
+- `org.osgi:org.osgi.service.metatype.annotations` **1.4.1**
 
-## Consumer sketch (after implementation)
+### Lifecycle-bound bnd
+
+`biz.aQute.bnd:bnd-maven-plugin` **7.3.0** runs `bnd-process`; the jar plugin uses the generated `META-INF/MANIFEST.MF`.
+
+Default instructions:
+
+| Instruction | Value |
+|-------------|--------|
+| `Bundle-SymbolicName` | `${project.groupId}.${project.artifactId}` |
+| `-exportcontents` | `${felix.bundle.exportcontents}` (**empty by default** → no exports) |
+| `-noimportjava` | `true` |
+| Import-Package | bnd defaults (classpath analysis) |
+
+Optional project-level **`bnd.bnd`**: if present, it **replaces** the inline parent `bnd` configuration (bnd-maven-plugin rule). Re-state any needed instructions in that file.
+
+### builder-maven-plugin (opt-in)
+
+`pluginManagement` pins:
+
+```xml
+org.dempsay.maven.plugin.felix:builder-maven-plugin:${builder-maven-plugin.version}
+```
+
+Default `${builder-maven-plugin.version}` = `1.1.0-SNAPSHOT`. No executions are bound; runtime modules declare the plugin themselves.
+
+## Consumer recipe
 
 ```xml
 <parent>
@@ -38,13 +56,24 @@ Maven parent POM that supplies **bundle-side plumbing** for OSGi projects intend
 <packaging>jar</packaging>
 
 <properties>
-  <!-- Optional: export public API packages; default is none -->
+  <!-- Optional: export public API packages (default is none) -->
   <felix.bundle.exportcontents>org.example.api.*</felix.bundle.exportcontents>
 </properties>
 ```
 
-Optional `bnd.bnd` in the project root for extra instructions. Runtime assembly remains a separate module/project using `builder-maven-plugin`.
+Then write DS components as usual (`@Component`, etc.). Pair with a separate module/project that uses `builder-maven-plugin` to materialize `target/felix-runtime` and drop your bundle jars.
 
-## Status
+## Verify this parent
 
-Planning complete (see `PRD.md`, `TODO.md`). Implementation pending Principal Architect approval of the plan and version pins.
+```bash
+mvn -DskipDocker install
+# invoker IT: src/it/simple-bundle (DS component, no Export-Package by default)
+```
+
+## Non-goals (v1)
+
+- Assembling Felix inside this parent (use builder-plugin)
+- Monolithic `osgi.cmpn`
+- CI pipeline
+
+See `PRD.md` / `TODO.md` for full requirements and task status.

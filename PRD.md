@@ -156,8 +156,7 @@ Any additional dependency requires Principal Architect approval and a CVE check.
 5. Changes committed with useful messages.
 6. Checkstyle / site / tidy acceptance per Maven house rules where applicable.
 
-## Open items for implementation (not blocking PRD)
+## Implementation resolutions
 
-- Final choice: bnd `jar`+extensions vs `bnd-process` (document the winner).
-- Exact BSN formula if dempsay convention differs from `${project.groupId}.${project.artifactId}`.
-- Whether to also put OSGi deps in `dependencyManagement` for version reuse when children override scope (optional nicety).
+- Bnd: **`bnd-process` + jar `manifestFile`** (not `jar`+extensions); BSN = `${project.groupId}.${project.artifactId}`.
+- Site: `generateReports=false` workaround for dempsay-parent versions-report break (see PRD-updated).

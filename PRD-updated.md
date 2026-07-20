@@ -35,3 +35,9 @@ Learned / decided requirements during architecture interview (2026-07-20). Not a
 
 - Sibling: `maven-felix-builder` → `org.dempsay.maven.plugin.felix:builder-maven-plugin:1.1.0-SNAPSHOT`
 - Runtime assembly remains the builder plugin’s job; this parent is bundle-side plumbing only.
+
+## Implementation notes (2026-07-20)
+
+- Bnd approach chosen: **`bnd-process` + maven-jar-plugin `manifestFile`** (matches `exceptional`), not `jar` goal + extensions.
+- Locked pins: osgi.core 8.0.0, component.annotations 1.5.1, metatype.annotations 1.4.1, bnd-maven-plugin 7.3.0.
+- Site workaround: `maven-site-plugin` `generateReports=false` on this parent only (`inherited=false`) because dempsay-parent’s versions-maven-plugin reports fail with site 3.12.1. Tracked as upstream parent fix (TODO T15).

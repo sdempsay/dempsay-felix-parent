@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.dempsay.maven</groupId>
+    <artifactId>dempsay-parent</artifactId>
+    <version>1.0.4</version>
+  </parent>
+
+  <artifactId>dempsay-felix-parent</artifactId>
+  <version>1.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>Dempsay Felix parent</name>
+  <description>
+    Parent POM for OSGi bundle projects: provided OSGi APIs/annotations, lifecycle-bound bnd,
+    and pluginManagement for the Felix runtime builder plugin.
+  </description>
+  <organization>
+    <name>Dempsay.org</name>
+    <url>http://www.dempsay.org</url>
+  </organization>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <properties>
+    <!-- OSGi compile surface (provided, inherited by children) -->
+    <osgi.core.version>8.0.0</osgi.core.version>
+    <osgi.service.component.annotations.version>1.5.1</osgi.service.component.annotations.version>
+    <osgi.service.metatype.annotations.version>1.4.1</osgi.service.metatype.annotations.version>
+
+    <!-- Plugins -->
+    <bnd-maven-plugin.version>7.3.0</bnd-maven-plugin.version>
+    <builder-maven-plugin.version>1.1.0-SNAPSHOT</builder-maven-plugin.version>
+
+    <!--
+      Packages listed here are added via -exportcontents (default empty = no public exports).
+      Child projects set this property to export public API packages.
+    -->
+    <felix.bundle.exportcontents></felix.bundle.exportcontents>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>osgi.core</artifactId>
+      <version>${osgi.core.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>org.osgi.service.component.annotations</artifactId>
+      <version>${osgi.service.component.annotations.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>org.osgi.service.metatype.annotations</artifactId>
+      <version>${osgi.service.metatype.annotations.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>biz.aQute.bnd</groupId>
+          <artifactId>bnd-maven-plugin</artifactId>
+          <version>${bnd-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.dempsay.maven.plugin.felix</groupId>
+          <artifactId>builder-maven-plugin</artifactId>
+          <version>${builder-maven-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <!--
+        Bound for children (jar packaging). packaging=pom skips via bnd packagingTypes.
+        Project-level bnd.bnd replaces the inline bnd configuration when present.
+      -->
+      <plugin>
+        <groupId>biz.aQute.bnd</groupId>
+        <artifactId>bnd-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>bnd-process</id>
+            <goals>
+              <goal>bnd-process</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <bnd><![CDATA[
+          Bundle-SymbolicName: ${project.groupId}.${project.artifactId}
+          -exportcontents: ${felix.bundle.exportcontents}
+          -noimportjava: true
+          ]]></bnd>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifestFile>${project.build.outputDirectory}/META-INF/MANIFEST.MF</manifestFile>
+          </archive>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-invoker-plugin</artifactId>
+        <inherited>false</inherited>
+        <configuration>
+          <cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
+          <settingsFile>src/it/settings.xml</settingsFile>
+          <localRepositoryPath>${project.build.directory}/local-repo</localRepositoryPath>
+          <postBuildHookScript>verify</postBuildHookScript>
+          <streamLogsOnFailures>true</streamLogsOnFailures>
+          <properties>
+            <tidy.skip>true</tidy.skip>
+            <checkstyle.skip>true</checkstyle.skip>
+            <maven.javadoc.skip>true</maven.javadoc.skip>
+          </properties>
+        </configuration>
+        <executions>
+          <execution>
+            <id>integration-test</id>
+            <goals>
+              <goal>install</goal>
+              <goal>run</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <!--
+        dempsay-parent versions-maven-plugin reports break site 3.12.1
+        (NoSuchMethodError AbstractVersionsReport.getOutputPath). Skip report generation
+        until dempsay-parent is fixed; still produces a basic site/stage.
+      -->
+      <plugin>
+        <artifactId>maven-site-plugin</artifactId>
+        <inherited>false</inherited>
+        <configuration>
+          <generateReports>false</generateReports>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
