@@ -76,4 +76,6 @@ mvn -DskipDocker install
 - Monolithic `osgi.cmpn`
 - CI pipeline
 
+**For AI / agents using this parent:** see [AGENT-USAGE.md](AGENT-USAGE.md).
+
 See `PRD.md` / `TODO.md` for full requirements and task status.

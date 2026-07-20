@@ -20,3 +20,4 @@
 - Chose `bnd-process` (not `jar`+extensions) for dempsay-parent / exceptional compatibility
 - Site: dempsay-parent versions reports break site 3.12.1 (`AbstractVersionsReport.getOutputPath`); configured `maven-site-plugin` `generateReports=false` (inherited false) so `site site:stage` succeeds; same root failure reproduces on builder/exceptional without workaround
 - Verified: `mvn -DskipDocker install` SUCCESS (IT passed); `mvn -DskipDocker site site:stage` SUCCESS
+- Added `AGENT-USAGE.md` — consumer-facing guide for AI/agents (coordinates, minimal POM, bnd/export rules, multi-module runtime split, checklist, common mistakes)
